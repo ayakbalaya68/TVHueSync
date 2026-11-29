@@ -68,6 +68,13 @@ public final class AutoStartActivity extends Activity {
                     startService(s);
                 }
                 p.edit().putBoolean("sync_running", true).apply();
+                // Ekran kapanınca senkronu durdurup ışıkları kapatan izleyiciyi başlat.
+                try {
+                    Intent pw = new Intent();
+                    pw.setClassName(this, "com.tvhuesync.app.PowerWatchService");
+                    startService(pw);
+                } catch (Throwable ignored) {
+                }
                 Log.d(TAG, "AUTOSTART: senkron baslatildi (gorunur pencere yok)");
             } else {
                 Log.w(TAG, "AUTOSTART: media projection alinamadi res=" + res);
