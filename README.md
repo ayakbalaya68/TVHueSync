@@ -26,3 +26,19 @@ son yakalanan renkte sabit kalır.
 
 Hook: `ScreenCaptureService$startStreamLoop$1.smali` içinde `access$getLatestZones$p`
 yerine `AudioReactive.zones(Object)`. Servis türü `mediaProjection` (0x20), mikrofon izni yok.
+
+## Canlı TV neden çözülemiyor (secure sideband) — araştırma kaydı
+Canlı TV görüntüsünü yakalamak için denenen ve kanıtla elenen yollar:
+1. **MediaProjection sanal ekran:** siyah. Görüntü `SIDEBAND` donanım katmanında ve
+   `isSecure=true` — tamponu yok, GPU'da birleştirilmiyor.
+2. **Sistem ekran görüntüsü:** `adb shell screencap` canlı TV'de **0 bayt** döndürüyor
+   (sistem yetkisi bile yetmiyor).
+3. **Realtek PQ donanım verisi:** `com.realtek.tv.PQ.getBrightnessHistogram()` canlı
+   videonun parlaklık dağılımını donanımdan veriyor (renk yok, sadece parlaklık). Ama
+   native kütüphane `/system/lib/librtk_framework_jni.so`, Android linker namespace
+   yalıtımı yüzünden uygulamaya kapalı: `permitted_paths="/data:/mnt/expand"` →
+   `UnsatisfiedLinkError`. Sadece sistem/platform imzalı uygulama veya root erişebilir.
+
+Sonuç: canlı TV için yazılım yolu yok. Gerçek çözüm için platform imzası/root (firmware
+riskli) ya da donanım (ekrana bakan kamera/ışık sensörü) gerekir. PQ ile yalnızca
+parlaklık alınabilirdi, renk yine alınamazdı.
