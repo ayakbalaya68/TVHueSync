@@ -25,6 +25,18 @@ public final class AutoStartActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        // Erken (başlatıcı) ve yedek (BOOT_COMPLETED) tetikler çakışmasın: zaten çalışıyorsa atla.
+        try {
+            java.lang.reflect.Field f = Class.forName("com.tvhuesync.app.ScreenCaptureService")
+                    .getDeclaredField("hasActiveProjection");
+            f.setAccessible(true);
+            if (f.getBoolean(null)) {
+                Log.d(TAG, "AUTOSTART: senkron zaten calisiyor, atlaniyor");
+                finish();
+                return;
+            }
+        } catch (Throwable ignored) {
+        }
         try {
             SharedPreferences p = getSharedPreferences("tvhuesync", MODE_PRIVATE);
             String bridge = p.getString("bridge_ip", "");
