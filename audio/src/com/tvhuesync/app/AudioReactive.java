@@ -31,6 +31,10 @@ public final class AudioReactive {
     private static final long VISUALIZER_SILENT_BEFORE_TUNER_MS = 2000;
     private static final long IDLE_SHUTDOWN_MS = 3000;
     private static final float SILENCE_LEVEL = 0.0001f;
+    // "Both at once": when video IS captured and audio plays, keep the video color
+    // but let sound drive brightness. Baseline (quiet) brightness and the beat punch.
+    private static final float VIDEO_AUDIO_FLOOR = 0.72f;
+    private static final float VIDEO_AUDIO_BEAT = 0.9f;
 
     private static AudioReactive instance;
 
@@ -101,10 +105,15 @@ public final class AudioReactive {
         }
         boolean videoFresh = now - lastVideoChangeMs < VIDEO_STALE_MS;
         boolean audible = now - lastAudibleMs < AUDIO_ACTIVE_HOLD_MS;
-        if (videoFresh || !audible || count <= 0) {
+        if (count <= 0) return video;
+        if (videoFresh) {
             if (audioModeLogged) {
-                Log.d(TAG, "AUDIO: goruntu moduna donuldu (videoFresh=" + videoFresh + " audible=" + audible + ")");
+                Log.d(TAG, "AUDIO: tam goruntu moduna donuldu");
                 audioModeLogged = false;
+            }
+            if (audible) {
+                // BOTH at once: video color + sound-driven brightness.
+                return blendVideoAndAudio(video, count);
             }
             seedFrom(video, count);
             return video;
@@ -114,6 +123,35 @@ public final class AudioReactive {
             audioModeLogged = true;
         }
         return audioColors(video, count);
+    }
+
+    /**
+     * Video drives the color; sound drives the brightness. Each zone shows the
+     * captured video color, scaled by a loudness/beat factor so the lights breathe
+     * and flash with the sound while staying on the picture's colors.
+     */
+    private int[][] blendVideoAndAudio(int[][] video, int count) {
+        if (out.length != count * 3) out = new float[count * 3];
+        float level, beat;
+        synchronized (analyzer) {
+            level = analyzer.levelN;
+            beat = analyzer.beat;
+        }
+        float m = clamp(VIDEO_AUDIO_FLOOR
+                + (1f - VIDEO_AUDIO_FLOOR) * (0.7f * level + VIDEO_AUDIO_BEAT * beat),
+                VIDEO_AUDIO_FLOOR, 1f);
+        int[][] result = new int[count][3];
+        for (int i = 0; i < count; i++) {
+            int[] base = (video != null && i < video.length && video[i] != null) ? video[i] : FALLBACK;
+            for (int c = 0; c < 3; c++) {
+                float target = base[c] * m;
+                int k = i * 3 + c;
+                float a = target > out[k] ? 0.5f : 0.25f; // fast up, smooth down
+                out[k] += a * (target - out[k]);
+                result[i][c] = Math.round(clamp(out[k], 0f, 255f));
+            }
+        }
+        return result;
     }
 
     /** Start audio colors from the last video colors so the switch is smooth. */

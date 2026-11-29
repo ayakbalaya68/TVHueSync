@@ -42,3 +42,13 @@ Canlı TV görüntüsünü yakalamak için denenen ve kanıtla elenen yollar:
 Sonuç: canlı TV için yazılım yolu yok. Gerçek çözüm için platform imzası/root (firmware
 riskli) ya da donanım (ekrana bakan kamera/ışık sensörü) gerekir. PQ ile yalnızca
 parlaklık alınabilirdi, renk yine alınamazdı.
+
+## v1.16 / v1.17 — parlaklık ve ses
+- **v1.16 — Ses+görüntü harmanı:** Görüntü yakalanırken *ve* ses Android'in karıştırıcısından
+  geçerken, ışıklar videonun rengini gösterip parlaklığı sese göre oynatır. NOT: Bazı
+  oynatıcılar (ör. bu TV'de SmartTube) sesi doğrudan/offload yoldan verdiği için `Visualizer`
+  o sesi göremez; o durumda harman devreye girmez, sade renk gösterilir.
+- **v1.17 — Video parlaklığı:** `ColorUtils.normalizeToFullBrightness` artık her rengi tam
+  parlaklığa çekmiyor; ölçek `min(255/maxC, 1.6)` oldu ve tam siyah {0,0,0} döndürüyor. Yani
+  karanlık sahne → kısık ışık, parlak sahne → parlak ışık; renk yine videodan. Sese ihtiyaç
+  duymaz, capture çalışan her yerde (SmartTube dahil) çalışır.

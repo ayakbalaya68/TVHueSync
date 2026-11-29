@@ -377,7 +377,7 @@
 .end method
 
 .method public final normalizeToFullBrightness([I)[I
-    .locals 10
+    .locals 12
     .param p1, "rgb"    # [I
 
     const-string v0, "rgb"
@@ -411,7 +411,7 @@
 
     if-gtz v1, :cond_0
 
-    filled-new-array {v3, v3, v3}, [I
+    filled-new-array {v0, v0, v0}, [I
 
     move-result-object v0
 
@@ -430,6 +430,12 @@
     int-to-double v7, v1
 
     div-double/2addr v5, v7
+
+    const-wide v10, 0x3ff999999999999aL    # 1.6 max gain
+
+    invoke-static {v5, v6, v10, v11}, Ljava/lang/Math;->min(DD)D
+
+    move-result-wide v5
 
     .line 113
     .local v5, "scale":D
