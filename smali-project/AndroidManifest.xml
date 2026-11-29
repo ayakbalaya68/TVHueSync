@@ -25,12 +25,6 @@
             </intent-filter>
         </activity>
         <service android:exported="false" android:foregroundServiceType="mediaProjection|microphone" android:name="com.tvhuesync.app.ScreenCaptureService"/>
-        <receiver android:enabled="true" android:exported="true" android:name="com.tvhuesync.app.BootReceiver">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED"/>
-                <action android:name="android.intent.action.QUICKBOOT_POWERON"/>
-            </intent-filter>
-        </receiver>
         <activity android:excludeFromRecents="true" android:exported="true" android:name="com.tvhuesync.app.AutoStartActivity" android:noHistory="true" android:theme="@android:style/Theme.Translucent.NoTitleBar"/>
         <service android:exported="false" android:name="com.tvhuesync.app.PowerWatchService"/>
         <provider android:authorities="com.tvhuesync.app.androidx-startup" android:exported="false" android:name="androidx.startup.InitializationProvider">
