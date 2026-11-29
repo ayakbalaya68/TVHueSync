@@ -60,3 +60,13 @@ bu yüzden v1.13–v1.17'de ses modu `Visualizer error -3` ile sessizce çalış
 FOREGROUND_SERVICE_MICROPHONE + servis türü `mediaProjection|microphone`'ı, v1.19 ise MODIFY_AUDIO_SETTINGS'i
 geri ekledi. Kurulumdan sonra izni ver: `adb shell pm grant com.tvhuesync.app android.permission.RECORD_AUDIO`.
 Not: çok kez force-stop, TV'nin global Visualizer oturumunu takabilir (`error -3`); TV'yi yeniden başlatmak temizler.
+
+## v1.20 — otomatik başlatma (intent ile)
+MainActivity, `--ez autosync true` ekstrasıyla açılırsa senkronu otomatik başlatıp
+hemen arka plana döner (moveTaskToBack), böylece öndeki video uygulaması kalır. Elle
+açılışta normal davranır. Tetikleme komutu (ör. TVQuickActions'ın ADB kısayolundan):
+
+    am start -n com.tvhuesync.app/com.tvhuesync.app.MainActivity --ez autosync true
+
+TVQuickActions Pro: "uygulama açılışı" tetikleyicisi (TizenTube / SmartTube) → ADB kısayolu
+olarak yukarıdaki komut. Böylece o uygulamalar açılınca Hue senkronu kendiliğinden başlar.

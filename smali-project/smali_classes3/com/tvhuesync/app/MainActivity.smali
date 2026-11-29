@@ -86,6 +86,8 @@
 
 
 # instance fields
+.field private autosync:Z
+
 .field private bridgeIp:Ljava/lang/String;
 
 .field private captureDiagnostic:Landroid/widget/TextView;
@@ -930,6 +932,15 @@
     invoke-direct {p0, v2}, Lcom/tvhuesync/app/MainActivity;->toast(Ljava/lang/String;)V
 
     .line 258
+    iget-boolean v2, p0, Lcom/tvhuesync/app/MainActivity;->autosync:Z
+
+    if-eqz v2, :cond_noback
+
+    const/4 v2, 0x1
+
+    invoke-virtual {p0, v2}, Lcom/tvhuesync/app/MainActivity;->moveTaskToBack(Z)Z
+
+    :cond_noback
     return-void
 .end method
 
@@ -2939,6 +2950,25 @@
 
     .line 112
     :cond_9
+    invoke-virtual {p0}, Lcom/tvhuesync/app/MainActivity;->getIntent()Landroid/content/Intent;
+
+    move-result-object v0
+
+    const-string v1, "autosync"
+
+    const/4 v2, 0x0
+
+    invoke-virtual {v0, v1, v2}, Landroid/content/Intent;->getBooleanExtra(Ljava/lang/String;Z)Z
+
+    move-result v0
+
+    iput-boolean v0, p0, Lcom/tvhuesync/app/MainActivity;->autosync:Z
+
+    if-eqz v0, :cond_autosync
+
+    invoke-direct {p0}, Lcom/tvhuesync/app/MainActivity;->requestCaptureAndStart()V
+
+    :cond_autosync
     return-void
 .end method
 
