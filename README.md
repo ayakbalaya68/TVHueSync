@@ -1,0 +1,28 @@
+# TV Hue Senkron (yeniden oluşturulmuş kaynak)
+
+Orijinal kaynak kaybolduğu için 1.8 sürümünün APK'sından geri çıkarıldı.
+
+- `smali-project/`: apktool ile açılmış uygulama. Derlenen asıl kaynak bu.
+- `audio/src/.../AudioReactive.java`: 1.9'da eklenen ses modu.
+- `decompiled-java-reference/`: jadx'in ürettiği Java hali. Sadece okumak için, derlenmez.
+- `apk/`: orijinal 1.8 ve yamalı sürümler.
+- `backup/tvhuesync.xml`: köprü eşleşme ayarları. Gizli anahtar içerir, paylaşma.
+
+Derleme: `./build.sh`. Derle ve TV'ye kur: `./build.sh --install`.
+Her sürümde `smali-project/apktool.yml` içindeki versionCode ve versionName değerlerini artır.
+APK `~/.android/debug.keystore` ile imzalanır, güncellemeler için aynı anahtar gerekir.
+
+## Ses modu (v1.13)
+Ekran yakalama 1 saniye boyunca yeni kare vermezse (korumalı/siyah video) ve Android'in
+ses çıkışında ses varsa, her ışık bölgesi ekrandan **en son yakaladığı rengi korur**; ses
+sadece parlaklığı ve bas vuruşlarındaki kısa parlamayı belirler. Görüntü geri gelince
+otomatik olarak ekran moduna döner. Ses `Visualizer(0)` ile genel çıkıştan okunur.
+
+YouTube, tarayıcı ve diğer Android uygulamalarında çalışır. **Canlı TV'de çalışmaz ve
+yazılımla çözülemez:** tuner sesi Android'in ses sisteminden geçmez, tuner girişi
+uygulamalara kapalı ve bu TV'nin gövde mikrofonu uygulamalara boş sinyal verir
+(1.11/1.12'de mikrofon denendi, işe yaramadı, 1.13'te kaldırıldı). Canlı TV'de ışıklar
+son yakalanan renkte sabit kalır.
+
+Hook: `ScreenCaptureService$startStreamLoop$1.smali` içinde `access$getLatestZones$p`
+yerine `AudioReactive.zones(Object)`. Servis türü `mediaProjection` (0x20), mikrofon izni yok.

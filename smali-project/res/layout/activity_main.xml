@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout android:background="@color/bg_root" android:layout_width="match_parent" android:layout_height="match_parent"
+  xmlns:android="http://schemas.android.com/apk/res/android" xmlns:app="http://schemas.android.com/apk/res-auto">
+    <LinearLayout android:orientation="vertical" android:paddingTop="@dimen/tv_safe_vertical" android:paddingBottom="@dimen/tv_safe_vertical" android:layout_width="match_parent" android:layout_height="match_parent" android:paddingStart="@dimen/tv_safe_horizontal" android:paddingEnd="@dimen/tv_safe_horizontal">
+        <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginBottom="@dimen/card_gap">
+            <ImageView android:layout_width="36.0dp" android:layout_height="36.0dp" android:src="@drawable/ic_launcher" android:contentDescription="@string/app_name" />
+            <TextView android:textSize="24.0sp" android:textStyle="bold" android:textColor="@color/text_primary" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/app_name" android:layout_marginStart="12.0dp" />
+            <View android:layout_width="0.0dp" android:layout_height="1.0dp" android:layout_weight="1.0" />
+            <TextView android:textSize="15.0sp" android:textColor="@color/text_primary" android:id="@id/statusText" android:background="@drawable/bg_status_pill" android:paddingTop="10.0dp" android:paddingBottom="10.0dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/status_waiting" android:paddingStart="18.0dp" android:paddingEnd="18.0dp" />
+        </LinearLayout>
+        <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="0.0dp" android:layout_weight="1.0">
+            <ScrollView android:scrollbars="none" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0">
+                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="@dimen/card_corner_radius" app:cardElevation="0.0dp" app:strokeColor="@color/outline" app:strokeWidth="1.0dp">
+                        <LinearLayout android:orientation="vertical" android:padding="@dimen/card_padding" android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <TextView android:textAppearance="@style/TextAppearance.TvHueSync.SectionTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/section_bridge_title" />
+                            <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14.0dp">
+                                <com.google.android.material.button.MaterialButton android:id="@id/btnDiscover" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/btn_discover" android:layout_weight="1.0" style="@style/Widget.TvHueSync.Button.Outlined" />
+                                <com.google.android.material.button.MaterialButton android:id="@id/btnPair" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/btn_pair" android:layout_weight="1.0" android:layout_marginStart="12.0dp" style="@style/Widget.TvHueSync.Button.Filled" />
+                            </LinearLayout>
+                            <EditText android:textSize="15.0sp" android:textColor="@color/text_primary" android:textColorHint="@color/text_secondary" android:id="@id/editBridgeIp" android:background="@drawable/bg_edittext" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12.0dp" android:hint="@string/hint_bridge_ip" android:singleLine="true" android:inputType="text" />
+                            <TextView android:textSize="13.0sp" android:textColor="@color/text_secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="8.0dp" android:text="@string/hint_pair_instructions" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/card_gap" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="@dimen/card_corner_radius" app:cardElevation="0.0dp" app:strokeColor="@color/outline" app:strokeWidth="1.0dp">
+                        <LinearLayout android:orientation="vertical" android:padding="@dimen/card_padding" android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content">
+                                <TextView android:textAppearance="@style/TextAppearance.TvHueSync.SectionTitle" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/section_lights_title" android:layout_weight="1.0" />
+                                <com.google.android.material.button.MaterialButton android:id="@id/btnRefreshLights" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/btn_refresh" style="@style/Widget.TvHueSync.Button.Outlined" />
+                            </LinearLayout>
+                            <TextView android:textSize="13.0sp" android:textColor="@color/text_secondary" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="6.0dp" android:text="@string/hint_entertainment_area" />
+                            <com.google.android.material.chip.ChipGroup android:id="@id/lightsContainer" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14.0dp" app:chipSpacingHorizontal="10.0dp" app:chipSpacingVertical="10.0dp" />
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+            </ScrollView>
+            <ScrollView android:scrollbars="none" android:layout_width="0.0dp" android:layout_height="match_parent" android:layout_weight="1.0" android:layout_marginStart="@dimen/card_gap">
+                <LinearLayout android:orientation="vertical" android:layout_width="match_parent" android:layout_height="wrap_content">
+                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="@dimen/card_corner_radius" app:cardElevation="0.0dp" app:strokeColor="@color/outline" app:strokeWidth="1.0dp">
+                        <LinearLayout android:orientation="vertical" android:padding="@dimen/card_padding" android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <TextView android:textAppearance="@style/TextAppearance.TvHueSync.SectionTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/section_sync_title" />
+                            <com.google.android.material.button.MaterialButton android:id="@id/btnStartSync" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14.0dp" android:text="@string/btn_start_sync" style="@style/Widget.TvHueSync.Button.Filled" />
+                            <LinearLayout android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="12.0dp">
+                                <com.google.android.material.button.MaterialButton android:id="@id/btnTestRed" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/btn_test_red" android:layout_weight="1.0" style="@style/Widget.TvHueSync.Button.Outlined" />
+                                <com.google.android.material.button.MaterialButton android:id="@id/btnStopSync" android:layout_width="0.0dp" android:layout_height="wrap_content" android:text="@string/btn_stop_sync" android:layout_weight="1.0" android:layout_marginStart="12.0dp" style="@style/Widget.TvHueSync.Button.Danger" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                    <com.google.android.material.card.MaterialCardView android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="@dimen/card_gap" app:cardBackgroundColor="@color/surface" app:cardCornerRadius="@dimen/card_corner_radius" app:cardElevation="0.0dp" app:strokeColor="@color/outline" app:strokeWidth="1.0dp">
+                        <LinearLayout android:orientation="vertical" android:padding="@dimen/card_padding" android:layout_width="match_parent" android:layout_height="wrap_content">
+                            <TextView android:textAppearance="@style/TextAppearance.TvHueSync.SectionTitle" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/section_live_status_title" />
+                            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="14.0dp">
+                                <View android:background="@drawable/bg_indicator_bar" android:layout_width="4.0dp" android:layout_height="18.0dp" />
+                                <TextView android:textAppearance="@style/TextAppearance.TvHueSync.Diagnostic" android:id="@id/captureDiagnostic" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/diag_capture_waiting" android:layout_marginStart="10.0dp" />
+                            </LinearLayout>
+                            <LinearLayout android:gravity="center_vertical" android:orientation="horizontal" android:layout_width="match_parent" android:layout_height="wrap_content" android:layout_marginTop="10.0dp">
+                                <View android:background="@drawable/bg_indicator_bar" android:layout_width="4.0dp" android:layout_height="18.0dp" />
+                                <TextView android:textAppearance="@style/TextAppearance.TvHueSync.Diagnostic" android:id="@id/hueDiagnostic" android:layout_width="match_parent" android:layout_height="wrap_content" android:text="@string/diag_hue_waiting" android:layout_marginStart="10.0dp" />
+                            </LinearLayout>
+                        </LinearLayout>
+                    </com.google.android.material.card.MaterialCardView>
+                </LinearLayout>
+            </ScrollView>
+        </LinearLayout>
+    </LinearLayout>
+    <TextView android:textSize="13.0sp" android:textStyle="bold" android:textColor="@color/status_warn" android:layout_gravity="start|bottom" android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_margin="14.0dp" android:text="@string/corner_tag" android:alpha="0.9" />
+</FrameLayout>

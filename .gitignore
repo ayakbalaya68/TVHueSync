@@ -1,0 +1,7 @@
+# Derleme çıktıları
+build/
+# Köprü eşleşme yedeği — client_key (gizli anahtar) içerir, ASLA paylaşma
+backup/
+# İmzalı APK'lar (GitHub Releases'ten dağıtılır)
+apk/*.apk
+apk/*.idsig
