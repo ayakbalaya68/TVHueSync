@@ -2983,7 +2983,7 @@
     nop
 
     .line 172
-    const/16 v4, 0x20
+    const/16 v4, 0xa0
 
     invoke-virtual {v0, v5, v3, v4}, Lcom/tvhuesync/app/ScreenCaptureService;->startForeground(ILandroid/app/Notification;I)V
 

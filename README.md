@@ -52,3 +52,11 @@ parlaklık alınabilirdi, renk yine alınamazdı.
   parlaklığa çekmiyor; ölçek `min(255/maxC, 1.6)` oldu ve tam siyah {0,0,0} döndürüyor. Yani
   karanlık sahne → kısık ışık, parlak sahne → parlak ışık; renk yine videodan. Sese ihtiyaç
   duymaz, capture çalışan her yerde (SmartTube dahil) çalışır.
+
+## v1.18 / v1.19 — ses modu düzeltmesi (önemli)
+Ses modunu besleyen `Visualizer` Android 9+'da **RECORD_AUDIO** ve **MODIFY_AUDIO_SETTINGS**
+izinlerini zorunlu kılar. Bu izinler v1.13'te (mikrofon kaldırılırken) yanlışlıkla çıkarılmıştı,
+bu yüzden v1.13–v1.17'de ses modu `Visualizer error -3` ile sessizce çalışmıyordu. v1.18 RECORD_AUDIO +
+FOREGROUND_SERVICE_MICROPHONE + servis türü `mediaProjection|microphone`'ı, v1.19 ise MODIFY_AUDIO_SETTINGS'i
+geri ekledi. Kurulumdan sonra izni ver: `adb shell pm grant com.tvhuesync.app android.permission.RECORD_AUDIO`.
+Not: çok kez force-stop, TV'nin global Visualizer oturumunu takabilir (`error -3`); TV'yi yeniden başlatmak temizler.
