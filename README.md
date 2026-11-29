@@ -70,3 +70,9 @@ açılışta normal davranır. Tetikleme komutu (ör. TVQuickActions'ın ADB kı
 
 TVQuickActions Pro: "uygulama açılışı" tetikleyicisi (TizenTube / SmartTube) → ADB kısayolu
 olarak yukarıdaki komut. Böylece o uygulamalar açılınca Hue senkronu kendiliğinden başlar.
+
+## v1.21 — TV açılınca otomatik başlatma
+`BootReceiver`, `BOOT_COMPLETED` (ve QUICKBOOT_POWERON) alır; ~9 sn bekleyip (Wi-Fi/köprü
+hazır olsun diye) MainActivity'yi `autosync` ile açar. MainActivity senkronu başlatıp arka
+plana döner. Arka planda etkinlik başlatma SYSTEM_ALERT_WINDOW ile mümkün. İzin:
+RECEIVE_BOOT_COMPLETED. Yani TV her açıldığında Hue senkronu kendiliğinden başlar; TVQuickActions gerekmez.
