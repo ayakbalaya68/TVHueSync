@@ -3337,7 +3337,7 @@
 
     .line 228
     .local v2, "projectionManager":Landroid/media/projection/MediaProjectionManager;
-    invoke-virtual {v2, v3, v8}, Landroid/media/projection/MediaProjectionManager;->getMediaProjection(ILandroid/content/Intent;)Landroid/media/projection/MediaProjection;
+    invoke-static {v2, v3, v8}, Lcom/tvhuesync/app/ProjectionHelper;->get(Landroid/media/projection/MediaProjectionManager;ILandroid/content/Intent;)Landroid/media/projection/MediaProjection;
 
     move-result-object v4
 

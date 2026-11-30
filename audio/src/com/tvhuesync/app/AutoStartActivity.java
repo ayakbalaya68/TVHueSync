@@ -25,6 +25,7 @@ public final class AutoStartActivity extends Activity {
     @Override
     protected void onCreate(Bundle b) {
         super.onCreate(b);
+        ProjectionHelper.appContext = getApplicationContext();
         // Erken (başlatıcı) ve yedek (BOOT_COMPLETED) tetikler çakışmasın: zaten çalışıyorsa atla.
         try {
             java.lang.reflect.Field f = Class.forName("com.tvhuesync.app.ScreenCaptureService")
