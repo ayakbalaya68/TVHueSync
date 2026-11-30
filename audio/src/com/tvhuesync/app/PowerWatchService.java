@@ -37,6 +37,7 @@ public final class PowerWatchService extends Service {
     private static final String TAG = "TvHueSync";
     private BroadcastReceiver receiver;
     private volatile boolean shuttingDown;
+    private HueWatchdog watchdog;
 
     @Override
     public IBinder onBind(Intent i) {
@@ -66,6 +67,10 @@ public final class PowerWatchService extends Service {
         f.addAction("android.intent.action.QUICKBOOT_POWEROFF");
         registerReceiver(receiver, f);
         Log.d(TAG, "POWER: izleyici kuruldu");
+        watchdog = new HueWatchdog(this);
+        Thread w = new Thread(watchdog, "TvHueSync-watchdog");
+        w.setDaemon(true);
+        w.start();
     }
 
     @Override
@@ -274,6 +279,9 @@ public final class PowerWatchService extends Service {
     @Override
     public void onDestroy() {
         AudioReactive.powerWatchRunning = false;
+        if (watchdog != null) {
+            watchdog.cancel();
+        }
         try {
             if (receiver != null) {
                 unregisterReceiver(receiver);

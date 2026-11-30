@@ -43,7 +43,11 @@ public final class AudioReactive {
     /** True while PowerWatchService is alive; the stream loop starts it if not. */
     static volatile boolean powerWatchRunning;
 
+    /** Last time the stream loop asked for colors (ms); the bridge watchdog heartbeats while recent. */
+    static volatile long lastStreamMs;
+
     public static synchronized int[][] zones(Object service) {
+        lastStreamMs = System.currentTimeMillis();
         if (!powerWatchRunning) {
             powerWatchRunning = true;
             try {
