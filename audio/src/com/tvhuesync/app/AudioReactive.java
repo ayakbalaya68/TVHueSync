@@ -132,6 +132,15 @@ public final class AudioReactive {
         boolean audible = now - lastAudibleMs < AUDIO_ACTIVE_HOLD_MS;
         if (count <= 0) return video;
         video = softenBlack(video, count, now);
+        // A black picture (TizenTube/protected video shows up black to capture) is
+        // not real video: with sound, let the audio drive the lights instead.
+        if (frameBlack && audible) {
+            if (!audioModeLogged) {
+                Log.d(TAG, "AUDIO: goruntu siyah + ses var, SES MODU aktif (" + count + " bolge)");
+                audioModeLogged = true;
+            }
+            return audioColors(lastBright != null ? lastBright : video, count);
+        }
         if (videoFresh) {
             if (audioModeLogged) {
                 Log.d(TAG, "AUDIO: tam goruntu moduna donuldu");
@@ -195,6 +204,7 @@ public final class AudioReactive {
     private static final float BLACK_FLOOR = 0.3f;
     private int[][] lastBright;
     private long blackSinceMs;
+    private boolean frameBlack;
 
     private int[][] softenBlack(int[][] video, int count, long now) {
         if (video == null) return null;
@@ -203,6 +213,7 @@ public final class AudioReactive {
             if (video[i] == null) continue;
             for (int c = 0; c < 3 && c < video[i].length; c++) max = Math.max(max, video[i][c]);
         }
+        frameBlack = max < BLACK_LEVEL;
         if (max >= BLACK_LEVEL) {
             blackSinceMs = 0;
             int[][] copy = new int[video.length][];

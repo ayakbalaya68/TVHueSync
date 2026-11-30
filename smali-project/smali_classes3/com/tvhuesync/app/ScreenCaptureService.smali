@@ -1154,6 +1154,10 @@
     .param p1, "message"    # Ljava/lang/String;
     .param p2, "state"    # Ljava/lang/String;
 
+    const-string v0, "TvHueSync"
+
+    invoke-static {p2, p1}, Lcom/tvhuesync/app/FrameLock;->diag(Ljava/lang/String;Ljava/lang/String;)V
+
     .line 531
     new-instance v0, Landroid/content/Intent;
 

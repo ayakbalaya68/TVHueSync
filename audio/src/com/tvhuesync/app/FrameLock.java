@@ -41,4 +41,15 @@ public final class FrameLock {
             reader.close();
         }
     }
+
+    private static String lastDiag;
+
+    /** Mirrors the app's on-screen diagnostics into logcat (once per change). */
+    public static void diag(String state, String message) {
+        // FPS/STREAM_OK repeat every second with changing numbers: log on state change only.
+        if (state != null && !state.equals(lastDiag)) {
+            lastDiag = state;
+            android.util.Log.d("TvHueSync", "DIAG " + state + ": " + message);
+        }
+    }
 }

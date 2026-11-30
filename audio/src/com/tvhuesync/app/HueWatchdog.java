@@ -1,6 +1,7 @@
 package com.tvhuesync.app;
 
 import android.content.Context;
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.PowerManager;
 import android.util.Log;
@@ -38,6 +39,11 @@ final class HueWatchdog implements Runnable {
     private String sensorId;
     private boolean armed;
     private int beat = 1;
+    private int tick;
+    private long streamingSinceMs;
+    private int inactiveChecks;
+    private long lastRestartMs;
+    private long noStreamSinceMs;
 
     HueWatchdog(Context app) {
         this.app = app.getApplicationContext();
@@ -53,6 +59,11 @@ final class HueWatchdog implements Runnable {
             try {
                 boolean streaming = System.currentTimeMillis() - AudioReactive.lastStreamMs < STREAM_FRESH_MS;
                 if (streaming) {
+                    long now = System.currentTimeMillis();
+                    if (streamingSinceMs == 0) streamingSinceMs = now;
+                    if (++tick % 2 == 0 && now - streamingSinceMs > 25000 && !AudioReactive.blackout) {
+                        checkStreamAlive(now);
+                    }
                     if (sensorId == null) {
                         provision();
                     }
@@ -63,7 +74,24 @@ final class HueWatchdog implements Runnable {
                             Log.d(TAG, "WATCHDOG: kopru bekcisi kuruldu (sensor " + sensorId + ")");
                         }
                     }
-                } else if (armed && isInteractive() && !AudioReactive.blackout) {
+                } else {
+                    streamingSinceMs = 0;
+                    inactiveChecks = 0;
+                    // Capture running but the Hue stream never started (the app's
+                    // connect step sometimes silently gives up): restart after 30 s.
+                    long now = System.currentTimeMillis();
+                    if (projectionActive() && isInteractive() && !AudioReactive.blackout) {
+                        if (noStreamSinceMs == 0) noStreamSinceMs = now;
+                        if (now - noStreamSinceMs > 30000 && now - lastRestartMs > 60000) {
+                            Log.w(TAG, "WATCHDOG: yakalama var ama Hue akisi yok, senkron yeniden baslatiliyor");
+                            noStreamSinceMs = 0;
+                            restartSync(now);
+                        }
+                    } else {
+                        noStreamSinceMs = 0;
+                    }
+                }
+                if (!streaming && armed && isInteractive() && !AudioReactive.blackout) {
                     // Sync stopped by the user while the TV is on: keep the lights as they are.
                     if (put("/sensors/" + sensorId + "/state", "{\"status\":0}")) {
                         armed = false;
@@ -78,6 +106,62 @@ final class HueWatchdog implements Runnable {
             } catch (InterruptedException e) {
                 break;
             }
+        }
+    }
+
+    /**
+     * The bridge can drop the entertainment session (seen: ECONNREFUSED, then the
+     * app keeps sending into a closed socket and the lights freeze). The app has
+     * no reconnect, so if our area is no longer active on the bridge while we're
+     * streaming, restart the sync.
+     */
+    private void checkStreamAlive(long now) {
+        SharedPreferences p = app.getSharedPreferences("tvhuesync", Context.MODE_PRIVATE);
+        String bridge = p.getString("bridge_ip", "");
+        String user = p.getString("username", "");
+        if (bridge.isEmpty() || user.isEmpty()) return;
+        String body = PowerWatchService.https(
+                "https://" + bridge + "/clip/v2/resource/entertainment_configuration", "GET", user, null);
+        if (body == null) return; // bridge unreachable: don't guess
+        boolean active = body.contains("\"status\":\"active\"") || body.contains("\"status\": \"active\"");
+        if (active) {
+            inactiveChecks = 0;
+            return;
+        }
+        inactiveChecks++;
+        Log.w(TAG, "WATCHDOG: kopruda senkron alani aktif degil (" + inactiveChecks + ")");
+        if (inactiveChecks < 2 || now - lastRestartMs < 60000) return;
+        lastRestartMs = now;
+        inactiveChecks = 0;
+        streamingSinceMs = 0;
+        Log.w(TAG, "WATCHDOG: Hue baglantisi kopmus, senkron yeniden baslatiliyor");
+        restartSync(now);
+    }
+
+    private static boolean projectionActive() {
+        try {
+            java.lang.reflect.Field f = Class.forName("com.tvhuesync.app.ScreenCaptureService")
+                    .getDeclaredField("hasActiveProjection");
+            f.setAccessible(true);
+            return f.getBoolean(null);
+        } catch (Throwable e) {
+            return false;
+        }
+    }
+
+    private void restartSync(long now) {
+        lastRestartMs = now;
+        try {
+            Intent s = new Intent();
+            s.setClassName(app, "com.tvhuesync.app.ScreenCaptureService");
+            app.stopService(s);
+            Thread.sleep(1500);
+            Intent a = new Intent();
+            a.setClassName(app, "com.tvhuesync.app.AutoStartActivity");
+            a.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            app.startActivity(a);
+        } catch (Throwable e) {
+            Log.w(TAG, "WATCHDOG: yeniden baslatma hatasi: " + e);
         }
     }
 

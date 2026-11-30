@@ -174,7 +174,7 @@ public final class PowerWatchService extends Service {
         }
     }
 
-    private static String https(String u, String method, String key, String body) {
+    static String https(String u, String method, String key, String body) {
         for (int attempt = 0; attempt < 4; attempt++) {
             HttpsURLConnection c = null;
             try {
