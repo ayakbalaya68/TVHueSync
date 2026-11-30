@@ -48,6 +48,7 @@ public final class AutoStartActivity extends Activity {
                 finish();
                 return;
             }
+            lightsOnEarly(bridge, user);
             MediaProjectionManager m =
                     (MediaProjectionManager) getSystemService(MEDIA_PROJECTION_SERVICE);
             Intent ci = Build.VERSION.SDK_INT >= 34
@@ -97,5 +98,41 @@ public final class AutoStartActivity extends Activity {
         } finally {
             finish();
         }
+    }
+
+    /**
+     * The entertainment stream needs ~10 s (bridge DTLS handshake) before colors
+     * arrive. Switch the lights on right away with their last state so the room
+     * lights up at once; the stream takes over when it connects.
+     */
+    private static void lightsOnEarly(final String bridge, final String user) {
+        Thread t = new Thread(new Runnable() {
+            public void run() {
+                for (int attempt = 0; attempt < 10; attempt++) {
+                    java.net.HttpURLConnection c = null;
+                    try {
+                        c = (java.net.HttpURLConnection) new java.net.URL(
+                                "http://" + bridge + "/api/" + user + "/groups/0/action").openConnection();
+                        c.setRequestMethod("PUT");
+                        c.setDoOutput(true);
+                        c.setConnectTimeout(2000);
+                        c.setReadTimeout(3000);
+                        java.io.OutputStream os = c.getOutputStream();
+                        os.write("{\"on\":true}".getBytes("UTF-8"));
+                        os.close();
+                        int code = c.getResponseCode();
+                        Log.d(TAG, "AUTOSTART: isiklar erken acildi, HTTP " + code + " (deneme " + attempt + ")");
+                        if (code >= 200 && code < 300) return;
+                    } catch (Throwable e) {
+                        Log.w(TAG, "AUTOSTART: erken isik denemesi " + attempt + ": " + e);
+                    } finally {
+                        if (c != null) c.disconnect();
+                    }
+                    android.os.SystemClock.sleep(700);
+                }
+            }
+        }, "TvHueSync-earlyon");
+        t.setDaemon(true);
+        t.start();
     }
 }
