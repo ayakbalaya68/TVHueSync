@@ -38,7 +38,24 @@ public final class AudioReactive {
 
     private static AudioReactive instance;
 
+    /** Set by PowerWatchService on TV power-off: the stream sends black so lights go dark at once. */
+    public static volatile boolean blackout;
+    /** True while PowerWatchService is alive; the stream loop starts it if not. */
+    static volatile boolean powerWatchRunning;
+
     public static synchronized int[][] zones(Object service) {
+        if (!powerWatchRunning) {
+            powerWatchRunning = true;
+            try {
+                android.content.Context c = ((android.app.Service) service).getApplicationContext();
+                android.content.Intent pw = new android.content.Intent();
+                pw.setClassName(c, "com.tvhuesync.app.PowerWatchService");
+                c.startService(pw);
+            } catch (Throwable t) {
+                powerWatchRunning = false;
+                Log.w(TAG, "POWER: izleyici baslatilamadi: " + t);
+            }
+        }
         int[][] video = null;
         int count = 0;
         try {
@@ -52,6 +69,10 @@ public final class AudioReactive {
         } catch (Throwable t) {
             Log.w(TAG, "AUDIO: reflection failed", t);
             return video;
+        }
+        if (blackout) {
+            int n = count > 0 ? count : (video != null ? video.length : 0);
+            return new int[Math.max(n, 1)][3];
         }
         if (instance == null || !instance.running) {
             instance = new AudioReactive(((android.app.Service) service).getApplicationContext());
