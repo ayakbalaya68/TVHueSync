@@ -143,6 +143,12 @@ public final class AudioReactive {
             seedFrom(video, count);
             return video;
         }
+        if (!audible) {
+            // Picture frozen (screensaver photo, paused menu) and no sound: there is
+            // nothing to react to, so just hold the last captured colors at full
+            // strength instead of dimming. Ease back smoothly if we were in audio mode.
+            return holdVideo(video, count);
+        }
         if (!audioModeLogged) {
             Log.d(TAG, "AUDIO: goruntu yakalanamiyor, SES MODU aktif (" + count + " bolge)");
             audioModeLogged = true;
@@ -175,6 +181,33 @@ public final class AudioReactive {
                 out[k] += a * (target - out[k]);
                 result[i][c] = Math.round(clamp(out[k], 0f, 255f));
             }
+        }
+        return result;
+    }
+
+    private int[][] holdVideo(int[][] video, int count) {
+        if (video == null) return null;
+        if (out.length != count * 3) {
+            seedFrom(video, count);
+            return video;
+        }
+        int[][] result = new int[count][3];
+        boolean settled = true;
+        for (int i = 0; i < count; i++) {
+            int[] base = i < video.length && video[i] != null ? video[i] : FALLBACK;
+            for (int c = 0; c < 3; c++) {
+                int k = i * 3 + c;
+                out[k] += 0.2f * (base[c] - out[k]);
+                if (Math.abs(base[c] - out[k]) > 1f) settled = false;
+                result[i][c] = Math.round(clamp(out[k], 0f, 255f));
+            }
+        }
+        if (settled) {
+            if (audioModeLogged) {
+                Log.d(TAG, "AUDIO: sessiz + sabit goruntu, son renk korunuyor");
+                audioModeLogged = false;
+            }
+            return video;
         }
         return result;
     }
