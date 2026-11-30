@@ -2426,7 +2426,7 @@
 
     if-eqz v2, :cond_1
 
-    invoke-virtual {v2}, Landroid/media/ImageReader;->close()V
+    invoke-static {v2}, Lcom/tvhuesync/app/FrameLock;->close(Landroid/media/ImageReader;)V
     :try_end_1
     .catch Ljava/lang/Exception; {:try_start_1 .. :try_end_1} :catch_1
 
@@ -2823,7 +2823,7 @@
 
     if-eqz v0, :cond_6
 
-    invoke-virtual {v0}, Landroid/media/ImageReader;->close()V
+    invoke-static {v0}, Lcom/tvhuesync/app/FrameLock;->close(Landroid/media/ImageReader;)V
 
     .line 559
     :cond_6
@@ -2916,7 +2916,7 @@
 
     if-eqz v0, :cond_3
 
-    invoke-virtual {v0}, Landroid/media/ImageReader;->close()V
+    invoke-static {v0}, Lcom/tvhuesync/app/FrameLock;->close(Landroid/media/ImageReader;)V
 
     .line 598
     :cond_3

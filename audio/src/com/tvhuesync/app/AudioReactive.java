@@ -131,6 +131,7 @@ public final class AudioReactive {
         boolean videoFresh = now - lastVideoChangeMs < VIDEO_STALE_MS;
         boolean audible = now - lastAudibleMs < AUDIO_ACTIVE_HOLD_MS;
         if (count <= 0) return video;
+        video = softenBlack(video, count, now);
         if (videoFresh) {
             if (audioModeLogged) {
                 Log.d(TAG, "AUDIO: tam goruntu moduna donuldu");
@@ -183,6 +184,44 @@ public final class AudioReactive {
             }
         }
         return result;
+    }
+
+    // Black picture (scene cut, fade, loading between videos): don't switch the
+    // lights off at once. Hold the last non-black colors, then after BLACK_HOLD_MS
+    // ease down to BLACK_FLOOR of them over BLACK_FADE_MS, never fully off.
+    private static final int BLACK_LEVEL = 12;
+    private static final long BLACK_HOLD_MS = 2000;
+    private static final long BLACK_FADE_MS = 4000;
+    private static final float BLACK_FLOOR = 0.3f;
+    private int[][] lastBright;
+    private long blackSinceMs;
+
+    private int[][] softenBlack(int[][] video, int count, long now) {
+        if (video == null) return null;
+        int max = 0;
+        for (int i = 0; i < video.length; i++) {
+            if (video[i] == null) continue;
+            for (int c = 0; c < 3 && c < video[i].length; c++) max = Math.max(max, video[i][c]);
+        }
+        if (max >= BLACK_LEVEL) {
+            blackSinceMs = 0;
+            int[][] copy = new int[video.length][];
+            for (int i = 0; i < video.length; i++) copy[i] = video[i] != null ? video[i].clone() : null;
+            lastBright = copy;
+            return video;
+        }
+        if (lastBright == null) return video;
+        if (blackSinceMs == 0) blackSinceMs = now;
+        long t = now - blackSinceMs;
+        float f = t <= BLACK_HOLD_MS ? 1f
+                : Math.max(BLACK_FLOOR, 1f - (1f - BLACK_FLOOR) * (t - BLACK_HOLD_MS) / (float) BLACK_FADE_MS);
+        int[][] r = new int[lastBright.length][];
+        for (int i = 0; i < lastBright.length; i++) {
+            if (lastBright[i] == null) continue;
+            r[i] = new int[lastBright[i].length];
+            for (int c = 0; c < r[i].length; c++) r[i][c] = Math.round(lastBright[i][c] * f);
+        }
+        return r;
     }
 
     private int[][] holdVideo(int[][] video, int count) {

@@ -239,7 +239,7 @@
 
     iput v4, v1, Lcom/tvhuesync/app/ScreenCaptureService$startCapture$1;->label:I
 
-    invoke-static {v2, v3}, Lcom/tvhuesync/app/ScreenCaptureService;->access$processLatestFrame(Lcom/tvhuesync/app/ScreenCaptureService;Lkotlin/coroutines/Continuation;)Ljava/lang/Object;
+    invoke-static {v2, v3}, Lcom/tvhuesync/app/FrameLock;->process(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 
     move-result-object v2
 
