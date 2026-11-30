@@ -109,11 +109,14 @@ public final class PowerWatchService extends Service {
                     } catch (Throwable e) {
                         Log.w(TAG, "POWER: servis durdurma hatasi: " + e);
                     }
-                    sleep(800);
-                    // 4) Isiklari kapat; geç gelen akis paketine karsi birkac saniye sonra tekrarla.
+                    // 4) Isiklari kapat. Alan durunca kopru isiklari akis oncesi duruma (acik)
+                    // geri getiriyor; bu birkac saniye surebildigi icin sik sik tekrarla.
                     lightsOff(app);
-                    sleep(3000);
-                    lightsOff(app);
+                    long[] again = {500, 1000, 1500, 2500};
+                    for (long d : again) {
+                        sleep(d);
+                        lightsOff(app);
+                    }
                 } finally {
                     AudioReactive.blackout = false;
                     shuttingDown = false;
